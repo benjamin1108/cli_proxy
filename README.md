@@ -6,7 +6,7 @@ shell proxy environment variables for the current zsh session.
 ## One-line Install
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/benjamin1108/cli_proxy/main/install.sh | zsh
+curl -fsSL https://raw.githubusercontent.com/benjamin1108/cli_proxy/refs/heads/main/install.sh | zsh
 ```
 
 Then reload zsh config and enable proxy env in the current shell:

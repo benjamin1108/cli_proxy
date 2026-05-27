@@ -5,7 +5,8 @@ set -o pipefail
 
 CLI_PROXY_REPO="${CLI_PROXY_REPO:-benjamin1108/cli_proxy}"
 CLI_PROXY_BRANCH="${CLI_PROXY_BRANCH:-main}"
-CLI_PROXY_RAW_BASE="${CLI_PROXY_RAW_BASE:-https://raw.githubusercontent.com/${CLI_PROXY_REPO}/${CLI_PROXY_BRANCH}}"
+CLI_PROXY_REF_PATH="${CLI_PROXY_REF_PATH:-refs/heads/${CLI_PROXY_BRANCH}}"
+CLI_PROXY_RAW_BASE="${CLI_PROXY_RAW_BASE:-https://raw.githubusercontent.com/${CLI_PROXY_REPO}/${CLI_PROXY_REF_PATH}}"
 CLI_PROXY_INSTALL_DIR="${CLI_PROXY_INSTALL_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/cli_proxy}"
 CLI_PROXY_ZSHRC="${CLI_PROXY_ZSHRC:-$HOME/.zshrc}"
 
