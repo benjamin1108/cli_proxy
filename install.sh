@@ -5,8 +5,7 @@ set -o pipefail
 
 CLI_PROXY_REPO="${CLI_PROXY_REPO:-benjamin1108/cli_proxy}"
 CLI_PROXY_BRANCH="${CLI_PROXY_BRANCH:-main}"
-CLI_PROXY_REF_PATH="${CLI_PROXY_REF_PATH:-refs/heads/${CLI_PROXY_BRANCH}}"
-CLI_PROXY_RAW_BASE="${CLI_PROXY_RAW_BASE:-https://raw.githubusercontent.com/${CLI_PROXY_REPO}/${CLI_PROXY_REF_PATH}}"
+CLI_PROXY_API_BASE="${CLI_PROXY_API_BASE:-https://api.github.com/repos/${CLI_PROXY_REPO}/contents}"
 CLI_PROXY_INSTALL_DIR="${CLI_PROXY_INSTALL_DIR:-${XDG_CONFIG_HOME:-$HOME/.config}/cli_proxy}"
 CLI_PROXY_ZSHRC="${CLI_PROXY_ZSHRC:-$HOME/.zshrc}"
 
@@ -31,7 +30,14 @@ __cli_proxy_fetch_proxy_zsh() {
   fi
 
   __cli_proxy_need_command curl
-  curl -fsSL "$CLI_PROXY_RAW_BASE/proxy.zsh" -o "$target"
+  if [[ -n "${CLI_PROXY_RAW_BASE:-}" ]]; then
+    curl -fsSL "$CLI_PROXY_RAW_BASE/proxy.zsh" -o "$target"
+  else
+    curl -fsSL \
+      -H "Accept: application/vnd.github.raw" \
+      "${CLI_PROXY_API_BASE}/proxy.zsh?ref=${CLI_PROXY_BRANCH}" \
+      -o "$target"
+  fi
 }
 
 __cli_proxy_quote_zsh_path() {
