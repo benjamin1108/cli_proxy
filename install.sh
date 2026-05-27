@@ -52,6 +52,19 @@ __cli_proxy_strip_managed_block() {
     ' "$input" > "$output"
 }
 
+__cli_proxy_validate_zshrc_markers() {
+  local begin_count end_count
+
+  begin_count="$(grep -Fc -- "$CLI_PROXY_MARKER_BEGIN" "$CLI_PROXY_ZSHRC" || true)"
+  end_count="$(grep -Fc -- "$CLI_PROXY_MARKER_END" "$CLI_PROXY_ZSHRC" || true)"
+
+  if [[ "$begin_count" != "$end_count" ]]; then
+    echo "install.sh: mismatched cli_proxy markers in $CLI_PROXY_ZSHRC" >&2
+    echo "install.sh: remove or fix the managed block before reinstalling." >&2
+    return 1
+  fi
+}
+
 __cli_proxy_install_proxy_file() {
   local tmp_file
 
@@ -68,6 +81,7 @@ __cli_proxy_install_zshrc_block() {
   zshrc_dir="${CLI_PROXY_ZSHRC:h}"
   mkdir -p "$zshrc_dir"
   touch "$CLI_PROXY_ZSHRC"
+  __cli_proxy_validate_zshrc_markers
 
   tmp_zshrc="$(mktemp "${TMPDIR:-/tmp}/cli_proxy_zshrc.XXXXXX")"
   __cli_proxy_strip_managed_block "$CLI_PROXY_ZSHRC" "$tmp_zshrc"

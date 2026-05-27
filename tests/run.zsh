@@ -121,6 +121,34 @@ test_install_injects_zshrc_idempotently() {
   assert_eq "1" "$marker_count" "installer should keep one managed block"
 }
 
+test_install_refuses_mismatched_zshrc_markers() {
+  local home="$TEST_ROOT/home-broken-markers"
+  local out="$TEST_ROOT/broken-markers.out"
+  local zshrc="$home/.zshrc"
+  local before="$TEST_ROOT/broken-markers.before"
+  local exit_code
+
+  mkdir -p "$home"
+  {
+    print -- "# before"
+    print -- "# >>> cli_proxy >>>"
+    print -- "broken managed block"
+    print -- "# user config that must stay"
+  } > "$zshrc"
+  cp "$zshrc" "$before"
+
+  CLI_PROXY_SOURCE_DIR="$ROOT" \
+    CLI_PROXY_ZSHRC="$zshrc" \
+    XDG_CONFIG_HOME="$home/.config" \
+    HOME="$home" \
+    zsh "$ROOT/install.sh" > "$out" 2>&1
+  exit_code="$?"
+
+  [[ "$exit_code" -ne 0 ]] || fail "installer should fail on mismatched markers"
+  cmp -s "$before" "$zshrc" || fail "installer should preserve zshrc when markers are mismatched"
+  grep -Fq -- "mismatched cli_proxy markers" "$out" || fail "installer should explain mismatched markers"
+}
+
 test_proxy_on_reads_static_system_proxy() {
   local fakebin="$TEST_ROOT/fakebin-static"
   make_fake_scutil "$fakebin" static
@@ -168,6 +196,7 @@ test_proxy_on_refuses_pac_only_proxy() {
 
 tests=(
   test_install_injects_zshrc_idempotently
+  test_install_refuses_mismatched_zshrc_markers
   test_proxy_on_reads_static_system_proxy
   test_proxy_on_uses_http_for_https_when_https_proxy_is_absent
   test_proxy_on_refuses_pac_only_proxy
